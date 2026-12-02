@@ -1,0 +1,3 @@
+[submodule "FaceDemo-Android"]
+	path = FaceDemo-Android
+	url = https://github.com/QazSmartVision-AI/FaceDemo-Android.git
