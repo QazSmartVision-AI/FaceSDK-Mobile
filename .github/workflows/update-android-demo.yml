@@ -1,0 +1,35 @@
+name: Update Android demo
+
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - name: Update the demo and create a review branch
+        shell: bash
+        run: |
+          git -c submodule.FaceDemo-Android.branch=main \
+            submodule update --init --remote --checkout -- FaceDemo-Android
+          git add -- FaceDemo-Android
+
+          if git diff --cached --quiet -- FaceDemo-Android; then
+            echo "FaceDemo-Android is already up to date." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          branch="update-android-demo-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git switch -c "$branch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update FaceDemo-Android submodule" -- FaceDemo-Android
+          git push origin "$branch"
+
+          echo "[Review and create a pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
