@@ -1,0 +1,104 @@
+<div align="center">
+
+<img src="https://raw.githubusercontent.com/QazSmartVision-AI/FaceDemo-Android/3873f947be69381008c5ede9001c272928a2fc51/docs/qazsmartvision-logo.png" alt="QazSmartVision.ai" width="360">
+
+# QazSmartVision Face SDK — Mobile
+
+**Face detection, passive liveness and face recognition for Android.**<br>
+**Face SDK Pro** adds face attribute analysis. Everything runs on the device, with no network connection.
+
+![Android 6.0+](https://img.shields.io/badge/Android-6.0%2B%20(API%2023)-3DDC84?logo=android&logoColor=white)
+![ABI](https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-blue)
+![On-device](https://img.shields.io/badge/runs-100%25%20on--device-success)
+
+[What's here](#whats-here) · [SDK editions](#sdk-editions) · [Get started](#get-started) · [Sample apps](#sample-apps) · [Licenses](#licenses)
+
+</div>
+
+## What's here
+
+| Path | Contents |
+| --- | --- |
+| `qsvface-basic-release.aar` | Face SDK for Android |
+| `qsvface-pro-release.aar` | Face SDK Pro for Android |
+| `FaceDemo-Android/` | Android sample apps, as a Git submodule of [FaceDemo-Android](https://github.com/QazSmartVision-AI/FaceDemo-Android) |
+
+## SDK editions
+
+| | Face SDK | Face SDK Pro |
+| --- | :---: | :---: |
+| Face detection with bounding boxes | ✓ | ✓ |
+| Passive liveness (anti-spoofing) score | ✓ | ✓ |
+| Face templates, 1:1 verification and 1:N identification | ✓ | ✓ |
+| Face attributes: head pose (yaw, pitch, roll), estimated age, gender, mask, glasses, eye state, facial expression | — | ✓ |
+| Library | `qsvface-basic-release.aar` | `qsvface-pro-release.aar` |
+
+## Get started
+
+1. Copy the AAR for your edition into your app, for example into `libs/`, and add it as a
+   dependency. The AAR needs no other libraries, and you can call it from Kotlin or Java. The
+   SDK runs on ARM devices only, so limit your app to the ARM ABIs:
+
+   ```groovy
+   android {
+       defaultConfig {
+           minSdk 23
+           ndk { abiFilters 'arm64-v8a', 'armeabi-v7a' }
+       }
+   }
+   dependencies {
+       implementation files('libs/qsvface-pro-release.aar')
+   }
+   ```
+
+2. Create one `QsvFace`, reuse it, and call it off the main thread:
+
+   ```kotlin
+   val qsv = QsvFace.create(context, license)            // throws FaceException
+
+   val face = qsv.detect(bitmap)[0]                      // largest face first
+   val live = qsv.checkLiveness(bitmap, face).score >= 0.76f
+
+   val template = qsv.extractTemplate(bitmap, face)
+   val samePerson = FaceTemplate.verify(template, enrolledTemplate) >= 0.80f
+   ```
+
+   The SDK returns scores, and your app chooses the thresholds. The values above are the ones
+   the sample apps use.
+
+The [FaceDemo-Android README](https://github.com/QazSmartVision-AI/FaceDemo-Android#readme)
+covers the rest of the API, including face attributes, storing templates and the license errors.
+
+## Sample apps
+
+Clone with the submodule to get the Android samples:
+
+```sh
+git clone --recurse-submodules https://github.com/QazSmartVision-AI/FaceSDK-Mobile.git
+```
+
+If you already cloned without it, run `git submodule update --init`.
+
+`FaceDemo-Android/` contains two Kotlin projects, each with a Basic and a Pro app:
+
+- **Quickstart:** walks through the SDK calls for 1:1 verification and 1:N identification.
+  Start here to learn the API.
+- **Face Demo:** a product-style app for enrolling faces and identifying people from photos or
+  the live camera.
+
+See its [README](https://github.com/QazSmartVision-AI/FaceDemo-Android#readme) for build steps
+and requirements.
+
+## Licenses
+
+The SDK needs a license to run. Pass it to `QsvFace.create(context, license)` as a string that
+starts with `QSVL1.`. Each license covers one SDK edition (Face SDK or Face SDK Pro) and your
+app's application ID. The sample apps include development licenses, so they run as soon as you
+build them.
+
+> [!IMPORTANT]
+> **To get a license for your app, contact us.** Include your app's application ID and the
+> edition you need (Face SDK or Face SDK Pro).
+>
+> - Email: [info@qazsmartvision.com](mailto:info@qazsmartvision.com)
+> - WhatsApp: [+1 (840) 213-0884](https://wa.me/18402130884)
