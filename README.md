@@ -11,18 +11,19 @@
 ![ABI](https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-blue)
 ![On-device](https://img.shields.io/badge/runs-100%25%20on--device-success)
 
-[SDK highlights](#sdk-highlights) · [What's here](#whats-here) · [SDK editions](#sdk-editions) · [Get started](#get-started) · [Sample apps](#sample-apps) · [Licenses](#licenses)
+[SDK highlights](#sdk-highlights) · [What's here](#whats-here) · [SDK editions](#sdk-editions) · [Requirements](#requirements) · [Get started](#get-started) · [Sample apps](#sample-apps) · [Licenses](#licenses)
 
 </div>
 
 ## SDK highlights
 
 - 🎯 **High accuracy.** Dedicated models for detection, landmarks, liveness and recognition.
-  Passive liveness works from a single image, so users don't have to blink or turn their head.
+  Passive liveness works from a single image, so users don't have to blink or turn their head,
+  and it catches screen attacks, such as a face shown on an **iPhone screen**.
 - ⚡ **Fast.** Models load once, in a few hundred milliseconds. After that, each call runs in
   real time on the phone, fast enough for the live camera.
-- 📦 **Small footprint.** The native library is about 3 MB per CPU architecture. With the models,
-  Face SDK adds about 27 MB to an app built for one architecture, and Face SDK Pro about 50 MB.
+- 📦 **Small footprint.** All of Face SDK's models together are less than **30 MB**. Face SDK Pro
+  adds the face attribute models.
 - 🔒 **Private and offline.** Images and face templates never leave the device. There's no
   server to run and no network connection to depend on.
 - 🧩 **Easy to integrate.** One AAR with no other dependencies, a small API that you call from
@@ -42,10 +43,22 @@
 | | Face SDK | Face SDK Pro |
 | --- | :---: | :---: |
 | Face detection with bounding boxes | ✓ | ✓ |
+| Face sharpness score (OFIQ, 0–100) | ✓ | ✓ |
 | Passive liveness (anti-spoofing) score | ✓ | ✓ |
 | Face templates, 1:1 verification and 1:N identification | ✓ | ✓ |
 | Face attributes: head pose (yaw, pitch, roll), estimated age, gender, mask, glasses, eye state, facial expression | — | ✓ |
 | Library | `qsvface-basic-release.aar` | `qsvface-pro-release.aar` |
+
+## Requirements
+
+- Android Studio with JDK 17 and Android SDK 34
+- An Android 6.0 (API 23) or later device or emulator image with an **ARM** CPU
+  (`arm64-v8a` or `armeabi-v7a`)
+
+> [!NOTE]
+> The SDK has no x86 libraries, so it can't run on standard x86_64 emulator images. Use a
+> real device or an ARM emulator image. If you need x86 or x86_64 libraries,
+> [contact us](#licenses) and we can provide them.
 
 ## Get started
 
@@ -71,7 +84,8 @@
    val qsv = QsvFace.create(context, license)            // throws FaceException
 
    val face = qsv.detect(bitmap)[0]                      // largest face first
-   val live = qsv.checkLiveness(bitmap, face).score >= 0.76f
+   val sharpness = face.sharpness                        // 0..100, higher is sharper
+   val live = qsv.checkLiveness(bitmap, face).score >= 0.5f
 
    val template = qsv.extractTemplate(bitmap, face)
    val samePerson = FaceTemplate.verify(template, enrolledTemplate) >= 0.80f
@@ -98,7 +112,8 @@ If you already cloned without it, run `git submodule update --init`.
 - **Quickstart:** walks through the SDK calls for 1:1 verification and 1:N identification.
   Start here to learn the API.
 - **Face Demo:** a product-style app for enrolling faces and identifying people from photos or
-  the live camera.
+  the live camera. The live camera can stop as soon as an enrolled person is recognized and
+  show the camera face next to the enrolled photo.
 
 See its [README](https://github.com/QazSmartVision-AI/FaceDemo-Android#readme) for build steps
 and requirements.
